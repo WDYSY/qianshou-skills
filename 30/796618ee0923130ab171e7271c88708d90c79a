@@ -1,0 +1,28 @@
+pptx-generator-定制改动与升级汇报.md
+  s_1f133525ad0c27::t_83b3c3af3b8abc 5,95,100,106,120-121
+  s_1340a96c8ea551::t_6f19cf2f654b9f 1-4,6-94,96-99,101-105,107-119,122-156
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "30796618ee0923130ab171e7271c88708d90c79a",
+  "prompts": {},
+  "sessions": {
+    "s_1340a96c8ea551": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_qu8tmmgkqf8h",
+        "model": "glm-5.4"
+      },
+      "human_author": "Wang Yan <wangyan@trip.com>"
+    },
+    "s_1f133525ad0c27": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_idct52540a7p",
+        "model": "glm-5.4"
+      },
+      "human_author": "Wang Yan <wangyan@trip.com>"
+    }
+  }
+}
