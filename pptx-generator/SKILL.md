@@ -9,7 +9,7 @@ description: >
   courseware — including adding narration or animation to one — requests a
   presentation-authored narrated/self-running video, or mentions pptx-generator.
 metadata:
-  version: "6.10.1"
+  version: "6.10.2"
   copyright: "Copyright (c) 2025-2026 Hugo He"
   license: "MIT"
   official_repository: "https://github.com/hugohe3/ppt-master"
@@ -130,7 +130,21 @@ Rules 11–16 below are fork-local hardening rules added by the pptx-generator c
 
 ## Deck Cover Background (Rule 17)
 
-**17. EVERY GENERATED DECK'S COVER CARRIES AN AI HERO BACKGROUND** — When a Generate run (Default or explicit Quick) has a cover in its page roster, page 1 MUST reference one AI-generated cover background produced as `page_role: hero_page` + §4.1 Primitive D (atmospheric backdrop) with `text_policy: none`. The cover's title / subtitle / numbers stay SVG text and are never baked into the image. Engine preference: the Qwen backend — `qwen-image-2.0-pro`, the model the user calls "image2.0" — through Path A, at `image_size: 2K` and the deck canvas ratio. When `IMAGE_BACKEND` (or `QWEN_API_KEY` / `DASHSCOPE_API_KEY`) is not configured, do NOT stop and do NOT ask: produce the cover background through the resolved fallback path (Path B host-native, then Offline Manual) and name the engine that actually produced the image in the final delivery. Keep the cover row engine-agnostic — same prompt, same filename, same contract — so a later Qwen run regenerates it without touching any SVG. Two documented exceptions: the user explicitly confirmed `image_usage: none` (or asked for no images), and the routes that must preserve an existing design — Beautify (1:1), Edit Native PPTX (native source design; formerly template-fill), and Image to PPTX (page restoration). Row contract: [`strategist-image.md`](references/strategist-image.md) §3; engine rules: [`image-generator.md`](references/image-generator.md) §7.
+**17. EVERY GENERATED DECK'S COVER CARRIES AN AI HERO BACKGROUND — the only exemption is the user's own explicit refusal.** When a Generate run (Default, explicit Quick, or an existing PPTX/SVG taken as source for a redesign) has a cover in its page roster, page 1 MUST reference exactly one AI-generated cover background produced as `page_role: hero_page` + §4.1 Primitive D (atmospheric backdrop) with `text_policy: none`. The cover's title / subtitle / numbers stay SVG text and are never baked into the image. This rule binds every user and every Generate profile: any recommended plan shown at a confirmation gate MUST carry that AI cover, and no presented recommendation may propose `配图：无` / `image_usage: none` for the cover.
+
+Resolve the engine in this order and stop at the first channel that works:
+
+1. **Path A with `IMAGE_BACKEND` configured** — prefer the Qwen backend `qwen-image-2.0-pro` ("image2.0") when `QWEN_API_KEY` / `DASHSCOPE_API_KEY` exists, at `image_size: 2K` and the deck canvas ratio.
+2. **Path B through the host skill catalog** — a sibling generation skill such as `image-generator` (GPT Image 2), `imagegen`, or any equivalent. A catalog skill IS a host-native capability: invoke it. Never judge availability from the tool list alone, and never report "宿主没有出图工具" without first having looked the catalog up by name.
+3. Any other host image tool.
+
+Keep the cover row engine-agnostic — same assembled prompt, same `cover_bg.png` filename, same contract — so a later engine regenerates it without touching any SVG. Name the engine that actually produced the image in the final delivery.
+
+**No silent downgrade.** When none of the three channels is available, do NOT fall back to a plain SVG/text cover, and do NOT offer 「取消 AI 封面」 as a recommended option. Stop once, state precisely which channel is missing (e.g. `IMAGE_BACKEND` 未配置且技能目录里没有 image-generator), and offer exactly three outcomes: configure a channel and retry, supply the image themselves (hand over the assembled prompt plus the target `project/images/cover_bg.png`), or explicitly waive the AI cover for this deck.
+
+Two documented exceptions, and only these: (a) the **user** explicitly asked for no cover image, or explicitly waived it at the stop above — a body-image plan of `配图：无` / `image_usage: none`, an accepted bundled「按推荐方案生成」that happened to carry it, or the model's own convenience is NOT an explicit instruction, because the cover background is its own decision; (b) the routes that must preserve an existing design — Beautify (1:1), Edit Native PPTX (native source design; formerly template-fill), and Image to PPTX (page restoration) — yet even there an explicit user request to add or replace the cover image is honored.
+
+Row contract: [`strategist-image.md`](references/strategist-image.md) §3; engine rules: [`image-generator.md`](references/image-generator.md) §7.
 
 ## Global Communication Rules
 

@@ -138,6 +138,7 @@ Read ${SKILL_DIR}/templates/tables/table-vocabulary.md
 | Bundled/custom/brand SVG icon | [Icon library contract](../../templates/icons/README.md): one primary generic library per pool (`icon_sync.py` rejects mixed batches), synced without page assignment; `simple-icons` for named brands |
 | Formula | No resource file; keep the LaTeX and choose text, inline marker, or block marker in §3 |
 | AI image | `image-base.md` + `image-generator.md`; only the chosen rendering preset or exact custom bases; `image_prompts.json` plus its readable sidecar |
+| Cover background (Rule 17) | Mandatory for every Quick deck whose roster has a cover: `cover_bg.png`, `page_role: hero_page` + Primitive D, `text_policy: none`. Engine order: `IMAGE_BACKEND` (Qwen image2.0) → sibling skill `image-generator` (GPT Image 2) → any other host tool. The cover row is never dropped by a replan and never becomes a plain SVG cover without the user's explicit waiver |
 | Web image | `image-base.md` + `image-searcher.md`; query/status data and `image_sources.json` with any required on-slide attribution |
 | Illustration / illustrated-icon / lettering slice | Obtain the parent sheet, run `slice_images.py --trim --alpha --bg KEY_HEX_FROM_PROMPT --strict-alpha`, place only outputs of a successful strict cut; slices stay under `images/` and may serve several pages; a lettering sheet names every exact string |
 | Registered reconstruction group | `image-generator.md` §4.4: full-canvas members `crop=no-crop`, every shared-plate member an independent picture |

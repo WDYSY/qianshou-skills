@@ -350,9 +350,15 @@ Prerequisite: §3 complete and `images/image_prompts.json` validates. The manife
 
 ### Cover Background — Engine Preference (Rule 17)
 
-The cover row from Strategist `§VIII` prefers the **Qwen backend** — `qwen-image-2.0-pro`, the model the user calls "image2.0" — whenever Path A is available: `IMAGE_BACKEND=qwen` plus `QWEN_API_KEY` / `DASHSCOPE_API_KEY`, so `image_gen.py --manifest` produces it. A missing key is **not** a reason to halt or to ask: the resolved fallback path (Path B, then Offline Manual) produces the same row, and the final delivery names the engine that actually produced the image.
+The cover row from Strategist `§VIII` is mandatory and always AI-generated. Resolve the engine in this order and stop at the first channel that works:
 
-Keep that row engine-agnostic — same assembled prompt, same `cover_bg.png` filename, same `page_role: hero_page` + §4.1 Primitive D + `text_policy: none` contract, `image_size: 2K` at the deck canvas ratio — so configuring Qwen later regenerates the cover without touching any SVG.
+1. **Path A with `IMAGE_BACKEND` configured** — the Qwen backend `qwen-image-2.0-pro` ("image2.0") first whenever `QWEN_API_KEY` / `DASHSCOPE_API_KEY` exists, at `image_size: 2K` and the deck canvas ratio.
+2. **Path B via the sibling skill** `image-generator` (GPT Image 2) or an equivalent catalog skill — the normal channel on hosts without `IMAGE_BACKEND`.
+3. Any other host image tool.
+
+A missing key is not a reason to halt the deck, but it is never a reason to drop the image either: move to the next channel. Only after all three fail, stop once and offer the three Rule 17 outcomes (configure a channel and retry, supply the file yourself, or explicitly waive the AI cover) — a plain SVG/text cover is never presented as the recommended result.
+
+Keep that row engine-agnostic — same assembled prompt, same `cover_bg.png` filename, same `page_role: hero_page` + §4.1 Primitive D + `text_policy: none` contract, `image_size: 2K` at the deck canvas ratio — so switching engines later regenerates the cover without touching any SVG.
 
 ### Path A — `image_gen.py --manifest`
 
@@ -362,9 +368,13 @@ python3 scripts/image_gen.py --manifest project/images/image_prompts.json --outp
 
 Validates the file behind every `Generated` row before skipping it, iterates retryable rows with bounded concurrency, and writes each status atomically. Interrupting is safe (completed items stay `Generated`), and `--render-md` refreshes the Markdown sidecar after an interruption. Backend selection, `.env` lookup order, provider keys, and the OpenAI-compatible knobs: [`image.md`](../scripts/docs/image.md). The single-image form `image_gen.py "prompt" --filename …` remains for ad-hoc re-rolls. Backends return their own native resolutions: backfill the actual pixels into `Dimensions`; never upscale. Extra source pixels are not a reason for a prepared derivative — export sizes delivered media (`svg_to_pptx.py --image-sizing`).
 
-### Path B — host-native image tool
+### Path B — host-native image tool or sibling skill
 
-Automatic when `IMAGE_BACKEND` is unset or Path A failed and the host (Codex, Antigravity, Claude Code, similar) offers an image tool; the user may also name it explicitly. Prompts come from `items[].prompt`. Never run `image_gen.py --manifest` here, but still run `python3 scripts/image_gen.py --render-md project/images/image_prompts.json` for the sidecar. Batch a few rows at a time (~3–4) when the host runs tools in parallel, serially otherwise. Outputs land at the resource-list filename. Hosts with fixed native resolutions generate at the closest size and backfill the actual pixels into `Dimensions`; never upscale to fake a size (display-side upscaling up to ~1.3× is a non-blocking warning). Mark each item `Generated` as its file lands.
+Automatic when `IMAGE_BACKEND` is unset or Path A failed and the host offers image generation — either a native tool or a **sibling generation skill** in the skill catalog. The user may also name it explicitly. Prompts come from `items[].prompt`.
+
+**Hard rule — the skill catalog is the source of truth, not the tool list.** A host-provided generation *skill* is the same capability as a host tool and is reached through the skill catalog. Known shapes: `image-generator` (`generate_image.py`, GPT Image 2 — the shape installed on the 程小帮 / 景玩 sandbox), `imagegen` (`generate-image.mjs`), or any equivalent sibling skill. Scanning the tool list, finding no `image_gen`, and concluding that no channel exists is a Rule 17 violation: look the catalog up by name and invoke the skill first.
+
+Typical contract: prompt in, aspect/size parameter, a JSON receipt with `local_path` / `url` / `size` / `model` out; copy the file to `project/images/<filename>`, backfill the delivered pixels into `Dimensions`, and mark the row `Generated`. One row runs 2–4 minutes — a long request may go to the background, but page authoring never starts before the file lands. Never run `image_gen.py --manifest` here, but still run `python3 scripts/image_gen.py --render-md project/images/image_prompts.json` for the sidecar. Batch a few rows at a time (~3–4) when the host runs tools in parallel, serially otherwise.
 
 ### Offline Manual Mode
 
@@ -383,11 +393,13 @@ When required rows stay unresolved after the confirmed path or `auto`'s A → B,
 |---|---|
 | **Repair and retry** | The same confirmed path; `auto` keeps A → B; a repeat failure returns here with the new error |
 | **Generate manually** | Record `AI Image Acquisition Path: manual` in `design_spec.md §I`, mark rows `Needs-Manual`, hand off, author up to the Step 7 readiness gate |
-| **Cancel the affected AI images** | Return to Step 4 as a post-confirmation override, remove the `ai` and dependent `slice` rows, revise their §IX jobs and lock rows to native text/SVG or confirmed non-AI sources, set the path `not applicable` when no AI rows remain; never add a new source or drop required content |
+| **Cancel the affected AI images** | Return to Step 4 as a post-confirmation override, remove the `ai` and dependent `slice` rows, revise their §IX jobs and lock rows to native text/SVG or confirmed non-AI sources, set the path `not applicable` when no AI rows remain; never add a new source or drop required content. The **cover row is excluded** from this outcome unless the user explicitly waives the AI cover (Rule 17) |
 
 #### Quick exhausted-automation no-AI replan
 
-Do not ask and do not enter Offline Manual. Retain the filename, attempted path, concrete error, and replacement carrier for the completion report. Remove the `ai` row, its dependent `slice` rows, and the manifest item; re-render `image_prompts.md` when other items remain, otherwise delete both manifest files. Carry the communication job with native text/SVG or prepared non-AI assets; add no other source. Retaining AI imagery means repairing capability and a new Quick run.
+Do not ask and do not enter Offline Manual **for body images**. Retain the filename, attempted path, concrete error, and replacement carrier for the completion report. Remove the `ai` row, its dependent `slice` rows, and the manifest item; re-render `image_prompts.md` when other items remain, otherwise delete both manifest files. Carry the communication job with native text/SVG or prepared non-AI assets; add no other source.
+
+**Cover row — never replanned away (Rule 17)**: when the exhausted row is the cover background, Quick does not remove it and does not fall back to a plain SVG/text cover. Stop once, list every attempted channel with its concrete error, and hand the user the three Rule 17 outcomes (configure a channel and retry, supply `project/images/cover_bg.png` themselves from the assembled prompt, or explicitly waive the AI cover for this deck). Retaining AI imagery means repairing capability and starting a new Quick run.
 
 **Failure handling** (extends [`image-base.md`](./image-base.md) §3): on `auto`, two consecutive Path A failures fall to Path B without halting; if B also fails, Default enters the decision above and Quick the replan. A confirmed `api` or `host-native` path is retried once, never switched. If an alternate platform watermarks outputs (e.g. Gemini web), `scripts/gemini_watermark_remover.py` exists.
 
