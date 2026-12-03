@@ -1,0 +1,27 @@
+pptx-generator/references/strategist-image.md
+  s_4f1a44b7247e58::t_b4f33af0ea1af4 45-49
+pptx-generator/references/image-generator.md
+  s_4f1a44b7247e58::t_e4fa38aea24fb8 396,400-402
+  s_4f1a44b7247e58::t_48873a6dd881a8 353,355-361,371-373,375-377
+pptx-generator/workflows/profiles/quick-generate.md
+  s_4f1a44b7247e58::t_8e95000dfe9933 141
+pptx-generator/SKILL.md
+  s_4f1a44b7247e58::t_b4f33af0ea1af4 133-147
+  s_4f1a44b7247e58::t_37be739266ae80 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.54-trip",
+  "base_commit_sha": "5f9bfaba4783f89e0959f42fd483a226e217b020",
+  "prompts": {},
+  "sessions": {
+    "s_4f1a44b7247e58": {
+      "agent_id": {
+        "tool": "chengxiaobang",
+        "id": "s_oxfs25101biz",
+        "model": "auto"
+      },
+      "human_author": "Wang Yan <wangyan@trip.com>"
+    }
+  }
+}
